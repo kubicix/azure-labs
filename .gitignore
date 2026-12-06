@@ -1,0 +1,15 @@
+# Secrets and generated state
+.env
+*.env
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+crash.log
+local.settings.json
+
+# Tooling
+__pycache__/
+.vscode/
+.idea/
