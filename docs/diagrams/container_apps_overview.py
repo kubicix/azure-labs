@@ -7,12 +7,13 @@ Regenerate (needs Graphviz on PATH and `pip install diagrams`):
 from pathlib import Path
 
 from diagrams import Cluster, Diagram, Edge
+from diagrams.custom import Custom
 from diagrams.azure.compute import ContainerApps
-from diagrams.azure.general import Powershell, Templates
 from diagrams.azure.other import ContainerAppsEnvironments
 from diagrams.onprem.iac import Terraform
 
 OUT = Path(__file__).resolve().parents[1] / "images" / "lab01-overview"
+ICONS = Path(__file__).resolve().parent / "icons"
 
 graph = {"fontsize": "22", "pad": "0.5", "nodesep": "1.2", "ranksep": "1.0", "splines": "spline"}
 edge = {"fontsize": "13"}
@@ -26,9 +27,9 @@ with Diagram(
     graph_attr=graph,
     edge_attr=edge,
 ):
-    cli = Powershell("az CLI\n(imperative script)")
+    cli = Custom("az CLI\n(imperative script)", str(ICONS / "azure.png"))
     tf = Terraform("Terraform\n(azurerm + azapi)")
-    bicep = Templates("Bicep\n(compiles to ARM JSON)")
+    bicep = Custom("Bicep\n(compiles to ARM JSON)", str(ICONS / "bicep.png"))
 
     with Cluster("Shared Container Apps environment  -  North Europe  (Free Trial allows one)"):
         with Cluster("rg-customerimport-demo"):

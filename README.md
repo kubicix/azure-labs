@@ -44,3 +44,7 @@ docs/images/        rendered diagrams
 
 Regenerate the diagrams: install [Graphviz](https://graphviz.org/download/), `pip install diagrams`, then run the
 scripts in `docs/diagrams/`.
+
+Icons: Azure service icons ship with the [diagrams](https://diagrams.mingrammer.com/) package; the Bicep logo comes
+from [Azure/bicep](https://github.com/Azure/bicep) (MIT) and the Azure logo from
+[devicons/devicon](https://github.com/devicons/devicon) (MIT), both in `docs/diagrams/icons/`.
