@@ -14,7 +14,10 @@ database schema. Its source is not in this repo; the deployments build the image
 
 ## Architecture
 
-<img src="../../docs/images/lab01-stack.png" alt="One stack: Container Apps, PostgreSQL, Azure Files, Key Vault, Container Registry, managed identity" width="720">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/lab01-stack-dark.svg">
+  <img src="../../docs/images/lab01-stack.svg" alt="One stack: Container Apps, PostgreSQL, Azure Files, Key Vault, Container Registry, managed identity" width="860">
+</picture>
 
 | Concern | Choice |
 |---|---|

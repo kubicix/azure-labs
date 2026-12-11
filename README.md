@@ -21,7 +21,10 @@ sandbox), checked end to end, and written down with what broke on the way.
 
 ## Lab 01 at a glance
 
-<img src="docs/images/lab01-overview.png" alt="One app deployed three ways into one Container Apps environment" width="560">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lab01-overview-dark.svg">
+  <img src="docs/images/lab01-overview.svg" alt="One app deployed three ways into one Container Apps environment" width="720">
+</picture>
 
 One .NET application (Api, Blazor Web, background Worker, Migrator job) deployed three times: with an imperative
 `az` CLI script, with Terraform and with Bicep. Each deployment has its own database, registry, vault, identity and
@@ -52,15 +55,17 @@ flow, browser login and transfer, Keycloak exposure probes and a trace across si
 
 ```text
 labs/<nn>-<name>/   code, README and evidence for one lab
-docs/diagrams/      diagram sources (Python "diagrams" package with the official Azure icons)
-docs/images/        rendered diagrams (lab 05's SVGs come from the Ledgerline repo)
+docs/diagrams/      diagram sources: lab 01's generator and its HTML output
+docs/images/        exported SVG diagrams, light and dark (lab 05's come from the Ledgerline repo)
 ```
 
-Regenerate the diagrams: install [Graphviz](https://graphviz.org/download/), `pip install diagrams`, then run the
-scripts in `docs/diagrams/`.
+Regenerate lab 01's diagrams: download the Azure architecture icons, run
+`python docs/diagrams/lab01_diagrams.py <path to Azure_Public_Service_Icons/Icons>`, then export each HTML file to
+`docs/images/` as SVG.
 
-Icons: Azure service icons ship with the [diagrams](https://diagrams.mingrammer.com/) package; the Bicep logo comes
-from [Azure/bicep](https://github.com/Azure/bicep) (MIT) and the Azure logo from
-[devicons/devicon](https://github.com/devicons/devicon) (MIT), both in `docs/diagrams/icons/`. Lab 05's diagram uses
-Microsoft's [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/) under Microsoft's terms
-for architecture diagrams; its other logos are credited in [the lab](labs/05-ledgerline-aks/).
+Icons: Azure service icons are Microsoft's
+[Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/), used unmodified under Microsoft's
+terms for architecture diagrams. The Terraform glyph is from Tabler Icons (MIT); the Bicep logo comes from
+[Azure/bicep](https://github.com/Azure/bicep) (MIT) and the Azure logo (the az CLI mark) from
+[devicons/devicon](https://github.com/devicons/devicon) (MIT), both in `docs/diagrams/icons/`. Lab 05's other logos
+are credited in [the lab](labs/05-ledgerline-aks/).
