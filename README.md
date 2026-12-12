@@ -18,6 +18,7 @@ sandbox), checked end to end, and written down with what broke on the way.
 | 03 | Functions + Service Bus | Azure Functions, Service Bus | Core Tools, Service Bus emulator, Azurite | 📋 Planned |
 | 04 | CI/CD with Azure DevOps | Azure Pipelines, Boards | Self-hosted agent, Bicep/Terraform | 📋 Planned |
 | 05 | [Ledgerline on AKS](labs/05-ledgerline-aks/) | AKS, Container Registry, Load Balancer, public IP with DNS label | Terraform, Helm, Traefik, cert-manager + Let's Encrypt | ✅ Deployed and verified (cluster stopped) |
+| 06 | [App Service with Terraform](labs/06-app-service-terraform/) | App Service (Linux containers), Container Instances, PostgreSQL Flexible Server, Key Vault, Container Registry (ACR Tasks), Azure Files, Managed Identity | Terraform, `az acr build` | ✅ Deployed and verified |
 
 ## Lab 01 at a glance
 
@@ -44,6 +45,19 @@ chart, served over HTTPS with a Let's Encrypt certificate and checked from the p
 flow, browser login and transfer, Keycloak exposure probes and a trace across six services.
 [Read the lab →](labs/05-ledgerline-aks/)
 
+## Lab 06 at a glance
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lab06-architecture-dark.svg">
+  <img src="docs/images/lab06-architecture.svg" alt="Api, Web and Worker on one App Service plan; PostgreSQL, Azure Files, Key Vault, Container Registry and the Migrator in Container Instances; one managed identity" width="720">
+</picture>
+
+Lab 01's application on Azure App Service: Api, Web and Worker as container web apps on one Linux plan, the Migrator
+as a one-off Container Instances run, and images built inside the registry with `az acr build`, all from one
+`terraform apply` with no Docker on the deploying machine. No single region offered both App Service quota and
+PostgreSQL capacity to this subscription, so the apps run in Sweden Central and the data side in UK South.
+[Read the lab →](labs/06-app-service-terraform/)
+
 ## Ground rules
 
 - 🔐 **No secrets in git.** Passwords are generated at deploy time and live in Key Vault; apps hold vault references
@@ -55,13 +69,16 @@ flow, browser login and transfer, Keycloak exposure probes and a trace across si
 
 ```text
 labs/<nn>-<name>/   code, README and evidence for one lab
-docs/diagrams/      diagram sources: lab 01's generator and its HTML output
+docs/diagrams/      diagram sources: lab 01's generator and its HTML output, lab 06's HTML
 docs/images/        exported SVG diagrams, light and dark (lab 05's come from the Ledgerline repo)
 ```
 
 Regenerate lab 01's diagrams: download the Azure architecture icons, run
 `python docs/diagrams/lab01_diagrams.py <path to Azure_Public_Service_Icons/Icons>`, then export each HTML file to
 `docs/images/` as SVG.
+
+Lab 06's diagrams were drawn with the [diagram-design](https://github.com/cathrynlavery/diagram-design) skill; each
+HTML file in `docs/diagrams/` is the source and was exported to `docs/images/` as SVG.
 
 Icons: Azure service icons are Microsoft's
 [Azure architecture icons](https://learn.microsoft.com/azure/architecture/icons/), used unmodified under Microsoft's
