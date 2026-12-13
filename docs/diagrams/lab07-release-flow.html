@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Release and runtime flow: Next.js + .NET on App Service</title>
+<script>/* ?theme=dark or ?theme=light forces a theme; default follows the system */
+var t=new URLSearchParams(location.search).get('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);</script>
+<style>
+:root{
+  --text-primary:#1f2330;
+  --text-secondary:#5a6172;
+  --surface-1:#ffffff;
+  --border-strong:#9aa1ad;
+  --border-warning:#d9822b;
+  --bg-neutral:#eceef2;
+  --bg-warning:#fdf1e4;
+  --page-bg:#f5f6f8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    --text-primary:#e6e8ee;
+    --text-secondary:#a3a9b6;
+    --surface-1:#1d2029;
+    --border-strong:#5c6372;
+    --border-warning:#e59a4c;
+    --bg-neutral:#2c303b;
+    --bg-warning:#3a2b1c;
+    --page-bg:#14161c;
+  }
+}
+:root[data-theme=dark]{
+  --text-primary:#e6e8ee;
+  --text-secondary:#a3a9b6;
+  --surface-1:#1d2029;
+  --border-strong:#5c6372;
+  --border-warning:#e59a4c;
+  --bg-neutral:#2c303b;
+  --bg-warning:#3a2b1c;
+  --page-bg:#14161c;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:2rem 1.25rem;background:var(--page-bg);color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.page{max-width:900px;margin:0 auto}
+h1{font-size:1.35rem;font-weight:600;margin:0 0 .35rem}
+.lead{font-size:13px;color:var(--text-secondary);margin:0 0 1rem;line-height:1.5}
+.az{font-size:13px;color:var(--text-primary);padding:.5rem 0}
+.lvl{border:0.5px solid var(--border-strong);border-radius:12px;padding:10px 12px;background:var(--surface-1)}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.hd img{width:22px;height:22px}
+.nm{font-weight:500}
+.sub{font-size:12px;color:var(--text-secondary)}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--bg-neutral);color:var(--text-secondary);margin-left:auto;white-space:nowrap}
+.prod{border-color:var(--border-warning)}
+.prod .tag.warn{background:var(--bg-warning);color:var(--text-primary)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;margin-top:6px}
+.r{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.r img{width:16px;height:16px}
+code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:11.5px}
+.note{margin-top:8px;font-size:12px;line-height:1.45;padding:6px 9px;border-radius:8px;border-left:3px solid var(--border-warning);background:var(--bg-warning);color:var(--text-primary)}
+.flowlbl{text-align:center;font-size:12px;color:var(--text-secondary);margin:8px 0}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px}
+.meta{font-size:12px;color:var(--text-secondary);margin-bottom:4px}
+ol.steps{margin:4px 0 0;padding-left:1.3rem;font-size:12px;line-height:1.45}
+ol.steps li{margin:2px 0}
+.chain{display:flex;align-items:stretch;gap:6px;margin-top:8px;flex-wrap:wrap}
+.node{flex:1 1 0;min-width:120px;border:0.5px solid var(--border-strong);border-radius:10px;padding:7px 8px;display:flex;align-items:center;gap:6px;font-size:12px;background:var(--surface-1)}
+.node img{width:20px;height:20px;flex:none}
+.node small{display:block;color:var(--text-secondary);font-size:11px}
+.arrow{align-self:center;color:var(--text-secondary);font-size:14px}
+.side{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+ul.notes{margin:8px 0 0;padding-left:1.2rem;font-size:12px;line-height:1.45;color:var(--text-secondary)}
+.in{margin-top:8px}
+@media (max-width:700px){.cols3,.side,.res{grid-template-columns:1fr}.arrow{display:none}}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Release and runtime flow</h1>
+<p class="lead">A Next.js web app and a .NET API on App Service, promoted from dev to test to prod. A design note:
+nothing here was deployed. "nordlys" is an invented example name.</p>
+<div class="az">
+
+<div class="lvl">
+ <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-DevOps.svg" alt=""><span class="nm">Build stage</span><span class="sub">PR merge &#8594; test &#8594; package</span><span class="tag">build once</span></div>
+ <div class="res">
+  <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt=""><span><code>web.zip</code> &middot; Next.js <code>output: 'standalone'</code></span></div>
+  <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt=""><span><code>api.zip</code> &middot; <code>dotnet publish</code></span></div>
+  <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-Database-PostgreSQL-Server.svg" alt=""><span><code>efbundle</code> &middot; EF Core migration bundle</span></div>
+ </div>
+ <div class="note"><code>NEXT_PUBLIC_*</code> values are inlined into the bundle at build time, so environment-specific
+ config is read server-side from app settings instead.</div>
+</div>
+
+<div class="flowlbl">&#8595; the same artifacts go to every environment &#8595;</div>
+
+<div class="cols3">
+ <div class="lvl">
+  <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Resource-Groups.svg" alt=""><span class="nm">Dev</span><span class="tag">automatic</span></div>
+  <div class="meta"><code>rg-nordlys-dev</code> &middot; B1 &middot; no slots</div>
+  <ol class="steps">
+   <li>Run the migration</li>
+   <li>Deploy web + api directly</li>
+  </ol>
+ </div>
+ <div class="lvl">
+  <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Resource-Groups.svg" alt=""><span class="nm">Test</span><span class="tag">automatic</span></div>
+  <div class="meta"><code>rg-nordlys-test</code> &middot; B1 &middot; no slots</div>
+  <ol class="steps">
+   <li>Run the migration</li>
+   <li>Deploy web + api directly</li>
+   <li>Smoke / e2e tests</li>
+  </ol>
+ </div>
+ <div class="lvl prod">
+  <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Resource-Groups.svg" alt=""><span class="nm">Prod</span><span class="tag warn">approval required</span></div>
+  <div class="meta"><code>rg-nordlys-prod</code> &middot; Standard+ plan &middot; staging slot</div>
+  <ol class="steps">
+   <li>Approval (lead / PO)</li>
+   <li>Backward-compatible migration (expand), run from inside the VNet because the database has a private
+       endpoint: self-hosted agent or a container job (a Microsoft-hosted agent cannot reach it)</li>
+   <li>Web + api &#8594; staging slot</li>
+   <li>Warm-up + smoke test on the slot URL</li>
+   <li>Swap to production; rollback = swap again</li>
+   <li>Next release: contract (drop the old column)</li>
+  </ol>
+ </div>
+</div>
+
+<div class="lvl in">
+ <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt=""><span class="nm">Runtime</span><span class="sub">one request, same shape in every environment</span></div>
+ <div class="chain">
+  <div class="node"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Browser.svg" alt=""><span>Browser</span></div>
+  <span class="arrow">&#8594;</span>
+  <div class="node"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt=""><span>web<small>Next.js</small></span></div>
+  <span class="arrow">&#8594;</span>
+  <div class="node"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt=""><span>api<small>.NET</small></span></div>
+  <span class="arrow">&#8594;</span>
+  <div class="node"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-Database-PostgreSQL-Server.svg" alt=""><span>PostgreSQL<small>Flexible Server</small></span></div>
+ </div>
+ <div class="side">
+  <div class="node"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Key-Vaults.svg" alt=""><span>Key Vault<small>read via managed identity</small></span></div>
+  <div class="node"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Application-Insights.svg" alt=""><span>Application Insights<small>telemetry from both apps</small></span></div>
+  <div class="node prod"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Private-Link.svg" alt=""><span>Prod only<small>VNet integration + private endpoint</small></span></div>
+ </div>
+ <ul class="notes">
+  <li>The token lives in an httpOnly cookie; the web app calls the api server-side with a Bearer token.</li>
+  <li>Slot-specific settings are marked as slot settings, so they stay with the slot on a swap.</li>
+ </ul>
+</div>
+
+</div>
+</main>
+</body>
+</html>

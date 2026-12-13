@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Azure resource hierarchy: tenant to resources</title>
+<script>/* ?theme=dark or ?theme=light forces a theme; default follows the system */
+var t=new URLSearchParams(location.search).get('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);</script>
+<style>
+:root{
+  --text-primary:#1f2330;
+  --text-secondary:#5a6172;
+  --surface-1:#ffffff;
+  --border-strong:#9aa1ad;
+  --border-warning:#d9822b;
+  --bg-neutral:#eceef2;
+  --page-bg:#f5f6f8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){
+    --text-primary:#e6e8ee;
+    --text-secondary:#a3a9b6;
+    --surface-1:#1d2029;
+    --border-strong:#5c6372;
+    --border-warning:#e59a4c;
+    --bg-neutral:#2c303b;
+    --page-bg:#14161c;
+  }
+}
+:root[data-theme=dark]{
+  --text-primary:#e6e8ee;
+  --text-secondary:#a3a9b6;
+  --surface-1:#1d2029;
+  --border-strong:#5c6372;
+  --border-warning:#e59a4c;
+  --bg-neutral:#2c303b;
+  --page-bg:#14161c;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;padding:2rem 1.25rem;background:var(--page-bg);color:var(--text-primary);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.page{max-width:900px;margin:0 auto}
+h1{font-size:1.35rem;font-weight:600;margin:0 0 .35rem}
+.lead{font-size:13px;color:var(--text-secondary);margin:0 0 1rem;line-height:1.5}
+.az{font-size:13px;color:var(--text-primary);padding:.5rem 0}
+.lvl{border:0.5px solid var(--border-strong);border-radius:12px;padding:10px 12px;background:var(--surface-1)}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.hd img{width:22px;height:22px}
+.nm{font-weight:500}
+.sub{font-size:12px;color:var(--text-secondary)}
+.tag{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--bg-neutral);color:var(--text-secondary);margin-left:auto;white-space:nowrap}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:6px}
+.r{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.r img{width:16px;height:16px}
+.prod{border-color:var(--border-warning)}
+.in{margin-top:8px}
+@media (max-width:640px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="page">
+<h1>Azure resource hierarchy</h1>
+<p class="lead">Tenant, management groups, a non-prod subscription for dev and test, a separate subscription for prod,
+one resource group per environment and the PaaS resources inside each. "nordlys" is an invented example name.</p>
+<div class="az">
+<div class="lvl">
+ <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-Active-Directory.svg" alt=""><span class="nm">Microsoft Entra tenant</span><span class="sub">users, groups, identities</span><span class="tag">1. identity boundary</span></div>
+ <div class="lvl in">
+  <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Management-Groups.svg" alt=""><span class="nm">Tenant root group</span><span class="sub">top-level management group</span><span class="tag">2. policy + RBAC inherited downward</span></div>
+  <div class="cols">
+   <div class="lvl">
+    <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Management-Groups.svg" alt=""><span class="nm">mg-nonprod</span></div>
+    <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Policy.svg" alt="">looser policy, developer access</div>
+    <div class="lvl in">
+     <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Subscriptions.svg" alt=""><span class="nm">sub-nordlys-nonprod</span><span class="tag">3. billing + quota</span></div>
+     <div class="lvl in">
+      <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Resource-Groups.svg" alt=""><span class="nm">rg-nordlys-dev</span><span class="tag">4. lifecycle</span></div>
+      <div class="res">
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Service-Plans.svg" alt="">plan (B1)</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt="">api + web</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-Database-PostgreSQL-Server.svg" alt="">PostgreSQL</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Key-Vaults.svg" alt="">kv-nordlys-dev</div>
+      </div>
+     </div>
+     <div class="lvl in">
+      <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Resource-Groups.svg" alt=""><span class="nm">rg-nordlys-test</span></div>
+      <div class="res">
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Service-Plans.svg" alt="">plan (B1)</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt="">api + web</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-Database-PostgreSQL-Server.svg" alt="">PostgreSQL</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Key-Vaults.svg" alt="">kv-nordlys-test</div>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="lvl prod">
+    <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Management-Groups.svg" alt=""><span class="nm">mg-prod</span></div>
+    <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Policy.svg" alt="">strict policy, private endpoints required</div>
+    <div class="lvl in prod">
+     <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Subscriptions.svg" alt=""><span class="nm">sub-nordlys-prod</span><span class="tag">separate access</span></div>
+     <div class="lvl in prod">
+      <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Resource-Groups.svg" alt=""><span class="nm">rg-nordlys-prod</span></div>
+      <div class="res">
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Service-Plans.svg" alt="">plan (Standard+)</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt="">api + web</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/App-Services.svg" alt="">&#8627; staging slot</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-Database-PostgreSQL-Server.svg" alt="">PostgreSQL (HA)</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Key-Vaults.svg" alt="">kv-nordlys-prod</div>
+       <div class="r"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Application-Insights.svg" alt="">App Insights</div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="lvl in">
+ <div class="hd"><img src="https://cdn.jsdelivr.net/gh/benc-uk/icon-collection@master/azure-icons/Azure-DevOps.svg" alt=""><span class="nm">Azure DevOps pipeline</span><span class="sub">build once &#8594; dev &#8594; test &#8594; prod (approval)</span><span class="tag">1 service connection per subscription</span></div>
+</div>
+</div>
+</main>
+</body>
+</html>

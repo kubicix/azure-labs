@@ -6,8 +6,8 @@
 ![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![Secrets](https://img.shields.io/badge/secrets_in_repo-none-success)
 
-Hands-on Azure work, kept as code and evidence. Every lab was deployed to a real subscription (or a Microsoft Learn
-sandbox), checked end to end, and written down with what broke on the way.
+Hands-on Azure work, kept as code and evidence. Every lab except 07, a design note, was deployed to a real
+subscription (or a Microsoft Learn sandbox), checked end to end, and written down with what broke on the way.
 
 ## Labs
 
@@ -19,6 +19,7 @@ sandbox), checked end to end, and written down with what broke on the way.
 | 04 | CI/CD with Azure DevOps | Azure Pipelines, Boards | Self-hosted agent, Bicep/Terraform | 📋 Planned |
 | 05 | [Ledgerline on AKS](labs/05-ledgerline-aks/) | AKS, Container Registry, Load Balancer, public IP with DNS label | Terraform, Helm, Traefik, cert-manager + Let's Encrypt | ✅ Deployed and verified (cluster stopped) |
 | 06 | [App Service with Terraform](labs/06-app-service-terraform/) | App Service (Linux containers), Container Instances, PostgreSQL Flexible Server, Key Vault, Container Registry (ACR Tasks), Azure Files, Managed Identity | Terraform, `az acr build` | ✅ Deployed and verified |
+| 07 | [Environments on App Service](labs/07-app-service-environments/) | App Service (Next.js + .NET, deployment slots), PostgreSQL Flexible Server, Key Vault, Managed Identity, Application Insights, management groups and subscriptions | Illustrative Azure Pipelines, Terraform and az CLI sketches | 📝 Design note, nothing deployed |
 
 ## Lab 01 at a glance
 
@@ -69,8 +70,8 @@ PostgreSQL capacity to this subscription, so the apps run in Sweden Central and 
 
 ```text
 labs/<nn>-<name>/   code, README and evidence for one lab
-docs/diagrams/      diagram sources: lab 01's generator and its HTML output, lab 06's HTML
-docs/images/        exported SVG diagrams, light and dark (lab 05's come from the Ledgerline repo)
+docs/diagrams/      diagram sources: lab 01's generator and its HTML output, lab 06's HTML, lab 07's two HTML diagrams
+docs/images/        exported diagrams, light and dark: SVG, lab 07's as PNG screenshots (lab 05's come from the Ledgerline repo)
 ```
 
 Regenerate lab 01's diagrams: download the Azure architecture icons, run
@@ -85,4 +86,5 @@ Icons: Azure service icons are Microsoft's
 terms for architecture diagrams. The Terraform glyph is from Tabler Icons (MIT); the Bicep logo comes from
 [Azure/bicep](https://github.com/Azure/bicep) (MIT) and the Azure logo (the az CLI mark) from
 [devicons/devicon](https://github.com/devicons/devicon) (MIT), both in `docs/diagrams/icons/`. Lab 05's other logos
-are credited in [the lab](labs/05-ledgerline-aks/).
+are credited in [the lab](labs/05-ledgerline-aks/). Lab 07's diagrams load the same Microsoft icons from
+[benc-uk/icon-collection](https://github.com/benc-uk/icon-collection) through jsDelivr.
