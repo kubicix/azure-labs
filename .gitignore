@@ -9,6 +9,9 @@ tfplan
 crash.log
 local.settings.json
 
+# Personal study / interview notes (local only)
+notes/
+
 # Tooling
 __pycache__/
 .vscode/
